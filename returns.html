@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Возвраты | WB PVZ</title>
+    <link rel="icon" href="logotype.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>.rt-mtabs{display:none}</style>
+</head>
+<body>
+    <div id="data-loader" style="display: none;"></div>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-logo"><img src="logotype.png" alt="WB" class="wb-icon"><div class="sidebar-version"><br></div></div>
+             <div class="sidebar-menu">
+                <div class="menu-item active" onclick="location.href='returns.html'">
+                    <img src="accept.svg" alt="Товары" class="menu-icon">
+                    <span>Товары</span>
+                    <div class="menu-badge" id="returns-sidebar-badge" style="display: none;">0</div>
+                </div>
+                <div class="menu-item" onclick="location.href='r2.html'">
+                    <img src="box_delivery.svg" alt="Коробки" class="menu-icon">
+                    <span>Коробки</span>
+                </div>
+                <div class="menu-item" onclick="location.href='r3.html'">
+                    <img src="cardboard.svg" alt="Картон" class="menu-icon">
+                    <span>Картон</span>
+                </div>
+                <div class="menu-item" onclick="location.href='r4.html'">
+                    <img src="trash.svg" alt="Утиль" class="menu-icon">
+                    <span>Удалить из ПО</span>
+                    <div class="menu-badge" id="disposal-sidebar-badge" style="display: none;">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="rt-mtabs">
+                <a class="active" href="returns.html">Товары</a>
+                <a href="r2.html">Коробки</a>
+            </div>
+            <header id="desktop-header-container"></header>
+            <div class="returns-workspace">
+                <div class="return-left-control-panel">
+                     <div class="rl-grey-header compact">
+                         <span style="font-size: 0.85rem; color: var(--text-secondary-color);">Количество товаров</span>
+                         <span id="left-panel-total-count" class="compact-count">0</span>
+                     </div>
+                     
+                     <button id="customer-return-btn" class="primary-btn full-width-btn" style="justify-content: center; padding: 15px; margin-top: 15px; margin-bottom: 15px;">
+                         Возврат от клиента
+                     </button>
+
+                     <div class="info-warning-banner" style="margin-top: 0;">
+                         Добавьте товары из этого раздела в открытую возвратную коробку в течении 24 часов после присвоения им статуса отказа, автоотмены, или приемка излишка. Для ПВЗ с переупаковкой срок возврата продлевается до 48 часов.
+                     </div>
+                     
+                     <div style="flex-grow: 1;"></div> 
+                </div>
+
+                <div class="returns-grid-wrapper">
+                    <div id="returns-unprocessed-container" class="product-cards-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="cr-step1-modal">
+         <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Шаг 1</h2>
+            <p>Отсканируйте QR-код из клиентского приложения или введите код</p>
+            <div class="info-box-blue" style="margin-bottom: 20px; text-align: center; justify-content: center;">
+                 Отсканируйте QR-код из "Доставок" или из раздела "Возврат товара" в клиентском приложении
+            </div>
+            <div style="margin: 20px 0;">
+                <img src="client_qr_image.png" alt="QR Code" style="width: 150px; height: 150px; object-fit: contain;">
+            </div>
+            <input type="text" id="cr-step1-input" class="full-width-input" placeholder="Введите 6 цифр" maxlength="6" inputmode="numeric">
+            <button id="cr-step1-next-btn" class="primary-btn full-width-btn" style="margin-top: 20px;">Далее</button>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="cr-step2-modal">
+         <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Шаг 2</h2>
+            <p>Отсканируйте товар</p>
+            <input type="text" id="cr-step2-input" class="full-width-input" placeholder="Введите 10 цифр" maxlength="10" inputmode="numeric">
+            <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+                <button id="cr-step2-no-barcode-btn" class="secondary-btn full-width-btn">На товаре нет ШК</button>
+                <button id="cr-step2-next-btn" class="primary-btn full-width-btn">Далее</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="cr-select-item-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="close-modal-btn">&times;</button>
+            <h3>Выберите товар для возврата</h3>
+            <div id="cr-select-list" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="cr-step3-modal">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2>Шаг 3</h2>
+            <p>Проверьте и добавьте товар к списку возвратов</p>
+            <div class="green-status-box" style="margin-bottom: 20px;">
+                 Статус товара<br>
+                <strong>Заявка на возврат товара одобрена</strong>
+            </div>
+            <div id="cr-step3-product-card" class="cr-product-preview"></div>
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button id="cr-step3-cancel-btn" class="secondary-btn" style="flex: 1;">Отменить</button>
+                <button id="cr-step3-add-btn" class="primary-btn" style="flex: 1;">Добавить товар</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="product-details-modal">
+        <div class="modal-content product-details-content">
+            <button class="close-modal-btn">&times;</button>
+            <div id="pd-modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Форма о браке (как в коробках) -->
+    <div class="fullscreen-modal" id="rt-defect-modal">
+        <div class="modal-content" style="max-width: 600px; text-align: left; padding-bottom: 30px; max-height: 92vh; overflow-y: auto;">
+            <button class="close-modal-btn">&times;</button>
+            <h3 id="rt-defect-title">Заполните форму о браке</h3>
+
+            <label for="rt-defect-reason" class="rt-label" style="margin-top:20px;">Выберите причину:</label>
+            <select id="rt-defect-reason" class="rt-select"></select>
+            <input type="text" id="rt-defect-reason-other" class="modal-input" placeholder="Укажите причину" style="display:none; margin-top:10px;">
+
+            <div style="margin-top: 20px;">
+                <label class="rt-label">Фотографии дефекта:</label>
+                <div class="photo-grid-5">
+                    <div class="photo-slot add-btn" id="rt-add-photo-btn">
+                        <i class="fas fa-plus"></i>
+                        <input type="file" id="rt-photo-input" accept="image/png, image/jpeg, image/jpg" style="display:none;" multiple>
+                    </div>
+                    <div class="photo-slot preview" id="rt-p-slot-0"></div>
+                    <div class="photo-slot preview" id="rt-p-slot-1"></div>
+                    <div class="photo-slot preview" id="rt-p-slot-2"></div>
+                    <div class="photo-slot preview" id="rt-p-slot-3"></div>
+                </div>
+            </div>
+
+            <div class="requirements-tooltip-container" style="margin-top: 10px;">
+                <span class="req-text">Требования к фотографиям</span>
+                <div class="req-tooltip-box">
+                    <strong>Требования к фотографиям:</strong><br>
+                    Фото формата только png/jpg/jpeg<br>
+                    Необходимо фото:<br>
+                    - Передняя часть товара<br>
+                    - Задняя часть товара<br>
+                    - ШК товара<br>
+                    - Брак товара
+                </div>
+            </div>
+
+            <label for="rt-defect-comment" class="rt-label" style="margin-top:20px;">Комментарий к браку (обязательно):</label>
+            <textarea id="rt-defect-comment" class="rt-textarea" placeholder="Опишите дефект подробнее..."></textarea>
+
+            <button id="rt-defect-save-btn" class="primary-btn" style="width: 100%; margin-top: 30px;">Сохранить</button>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="rt-image-viewer" style="z-index: 10006;">
+        <div class="modal-content" style="background: transparent; box-shadow: none; width: 100%; height: 100%; max-width: none; display: flex; justify-content: center; align-items: center;">
+            <button class="close-modal-btn" style="color: white; font-size: 3rem; top: 20px; right: 20px;">&times;</button>
+            <img id="rt-full-image" src="" alt="" style="max-width: 90%; max-height: 90%; border-radius: 8px;">
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="qr-code-modal"></div>
+    <div class="fullscreen-modal" id="scanner-setup-modal"></div>
+
+    <!-- Нижняя навигация (только телефон) — как на странице приёмки -->
+    <div class="mobile-bottom-nav">
+        <div class="mb-nav-item" onclick="location.href='p.html'">
+            <i class="fas fa-dolly"></i>
+            <span>Принять</span>
+        </div>
+        <div class="mb-nav-item" onclick="location.href='delivery.html'">
+            <i class="fas fa-truck"></i>
+            <span>Выдать</span>
+        </div>
+        <div class="mb-nav-item active" onclick="location.href='returns.html'">
+            <i class="fas fa-undo"></i>
+            <span>Вернуть</span>
+        </div>
+        <div class="mb-nav-item" id="mobile-more-btn">
+            <i class="fas fa-ellipsis-h"></i>
+            <span>Еще</span>
+        </div>
+    </div>
+    <div class="mobile-more-menu" id="mobile-more-menu-content">
+        <div class="mm-item" onclick="location.href='r3.html'">Картон</div>
+        <div class="mm-item" onclick="location.href='r4.html'">Удалить из ПО</div>
+        <div class="mm-item" id="mobile-exit-btn">Выйти</div>
+    </div>
+
+    <div class="help-menu side-panel" id="help-menu"></div>
+    <audio id="scanner-sound" src="pressed-scanner.mp3" preload="auto"></audio>
+    <audio id="error-sound" src="failScan.mp3" preload="auto"></audio>
+    <audio id="success-sound" src="successScan.mp3" preload="auto"></audio>
+    <audio id="sound-scan-box" src="scan_box_sticker.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect-sticker" src="incorrect_sticker_code.mp3" preload="auto"></audio>
+    <audio id="sound-scan-client-code" src="scan_client_code.mp3" preload="auto"></audio>
+    <audio id="sound-return-accepted" src="return_accepted.mp3" preload="auto"></audio>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    <script src="speaker.js"></script>
+    <script src="returns.js"></script>
+    <script src="p_shared.js"></script>
+</body>
+</html>
