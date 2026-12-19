@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WB PVZ</title>
+    <link rel="icon" href="logotype.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div id="data-loader" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <img src="logotype.png" alt="WB" class="wb-icon">
+                <div class="sidebar-version"><br></div>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" onclick="location.href='p.html'">
+                     <img src="accept.svg" alt="Товары" class="menu-icon">
+                    <span>Товары</span>
+                </div>
+                <div class="menu-item" onclick="location.href='p2.html'">
+                    <img src="delivered.svg" alt="Смена ячейки" class="menu-icon">
+                    <span>Смена ячейки</span>
+                </div>
+                <div class="menu-item" onclick="location.href='p3.html'">
+                    <img src="recycle.svg" alt="Повторная приемка" class="menu-icon">
+                    <span>Принять снова</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <header id="desktop-header-container"></header>
+            
+            <div class="reception-container" id="main-reception-container">
+                <div class="reception-layout-desktop">
+                    
+                    <div class="reception-main-area">
+                        <div class="search-box compact-search">
+                            <input type="text" id="product-code" placeholder="Отсканируйте товар или введите цифры под ШК" maxlength="14" autocomplete="off">
+                            <button id="reception-btn" class="primary-btn" title="Принять">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button id="simulate-qr-btn" class="secondary-btn" title="Случайный ШК">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                        </div>
+
+                        <div id="reception-history-grid" class="reception-grid"></div>
+                    </div>
+                  
+                    <div class="reception-side-panel">
+                        <button id="accept-no-barcode-btn" class="light-purple-btn full-width-btn">Принять товар без ШК</button>
+                        <hr class="panel-divider">
+                        <button id="delivery-time-btn" class="primary-btn full-width-btn">Время поставки</button>
+                        <hr class="panel-divider">
+                        
+                        <div class="brak-panel">
+                            <h3 id="brak-qr-title" class="brak-qr-title">QR-код для брака до приемки</h3>
+                            <div class="brak-qr-wrap" id="brak-qr-wrap">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=brak_brak_" alt="QR Brak" id="brak-qr-img" draggable="false" title="Нажмите, чтобы увеличить">
+                            </div>
+                            <div class="info-box-blue info-box-black" id="brak-info-box">
+                                <div id="brak-info-default">
+                                    <div><b>Для отметки брака:</b></div>
+                                    <div>1. Отсканируйте QR-код, указанный выше.</div>
+                                    <div>2. Отсканируйте стикер на бракованном товаре</div>
+                                    <div class="brak-info-gap"></div>
+                                    <div>При успехе на принятом товаре появится отметка "Брак"</div>
+                                </div>
+                                <div id="brak-info-active" style="display: none;">
+                                    Если QR код был отсканирован ошибочно, отсканируйте код выше повторно
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="rsp-toggle" class="rsp-toggle" type="button" title="Показать / скрыть панель" aria-label="Показать или скрыть панель">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mobile-reception-ui">
+                <div class="m-scan-state" id="m-scan-screen">
+                    <button class="m-sync-fab" id="m-sync-fab" type="button" title="Синхронизация данных" aria-label="Синхронизация данных"><img src="recycle.svg" alt=""></button>
+                    <i class="fas fa-qrcode m-qr-icon-large"></i>
+                    <div class="m-scan-title">Отсканируйте товар или QR код у курьера</div>
+                    <div class="m-scan-subtitle">Если у товара отсутствует код, нажмите на три точки и далее на проблемы с QR</div>
+                    
+                    <div class="m-scan-actions">
+                        <div class="m-dots-btn" id="mobile-dots-btn"><i class="fas fa-ellipsis-v"></i></div>
+                        <button class="m-scan-btn" id="mobile-start-scan-btn">Сканировать</button>
+                    </div>
+                </div>
+
+                <div class="m-result-state" id="m-result-screen">
+                    <div class="m-res-header">
+                        <div class="m-cell-number" id="m-res-cell">---</div>
+                        <div class="m-sound-btn" id="m-res-sound-btn"><i class="fas fa-volume-up"></i></div>
+                    </div>
+                    <div class="m-status-text">Принят</div>
+                    
+                    <div class="m-card">
+                        <img src="" alt="Товар" class="m-card-img" id="m-res-img">
+                        <div class="m-card-info">
+                            <div class="m-code" id="m-res-code"></div>
+                            <div class="m-brand" id="m-res-brand">BRAND</div>
+                            <div class="m-name" id="m-res-name">Название товара</div>
+                            <div class="m-barcode" id="m-res-barcode" style="font-size: 0.85rem; color: var(--text-secondary-color); margin-bottom: 5px;"></div>
+                            
+                            <!-- ДОБАВЛЕНО: Блок с новыми данными о товаре -->
+                            <div class="m-details" style="font-size: 0.85rem; color: var(--text-secondary-color); margin-bottom: 5px; line-height: 1.4;">
+                                <div id="m-res-box"></div>
+                                <div id="m-res-size"></div>
+                                <div id="m-res-color"></div>
+                                <div id="m-res-package"></div>
+                                <div id="m-res-returnable"></div>
+                                <div id="m-res-link" style="margin-top: 4px;"></div>
+                            </div>
+
+                            <div class="m-price" id="m-res-price">0 BYN</div>
+                        </div>
+                    </div>
+
+                    <div class="m-defective-block">
+                        <label for="m-res-defective-check">Отметить как брак</label>
+                        <input type="checkbox" id="m-res-defective-check" class="custom-mobile-checkbox">
+                    </div>
+
+                    <div class="m-scan-actions" style="position:static; margin-top:20px;">
+                        <button class="m-scan-btn" id="m-res-next-btn">Сканировать еще</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-bottom-nav">
+        <div class="mb-nav-item active">
+            <i class="fas fa-dolly"></i>
+            <span>Принять</span>
+        </div>
+        <div class="mb-nav-item" onclick="location.href='delivery.html'">
+            <i class="fas fa-truck"></i>
+            <span>Выдать</span>
+        </div>
+        <div class="mb-nav-item" onclick="location.href='returns.html'">
+            <i class="fas fa-undo"></i>
+            <span>Вернуть</span>
+        </div>
+        <div class="mb-nav-item" id="mobile-more-btn">
+            <i class="fas fa-ellipsis-h"></i>
+            <span>Еще</span>
+        </div>
+    </div>
+    
+    <div class="mobile-more-menu" id="mobile-more-menu-content">
+        <div class="mm-item" onclick="location.href='p2.html'">Смена ячейки</div>
+        <div class="mm-item" onclick="location.href='p3.html'">Повторная приемка</div>
+        <div class="mm-item" id="mobile-problems-qr-btn">Проблемы с QR</div>
+        <div class="mm-item" id="mobile-exit-btn">Выйти</div>
+    </div>
+
+    <div id="mobile-camera-overlay">
+        <!-- Белая панель сверху: камера продолжает работать, здесь показывается последний скан -->
+        <div class="cam-top-panel is-empty" id="cam-top-panel">
+            <div class="cam-top-row">
+                <div class="cam-status" id="cam-status">Наведите камеру на ШК</div>
+                <button class="cam-close" id="close-cam-btn" type="button" aria-label="Закрыть камеру">&times;</button>
+            </div>
+            <div class="cam-top-main">
+                <div class="cam-cell" id="cam-cell">—</div>
+                <div class="cam-top-info">
+                    <div class="cam-code" id="cam-code"></div>
+                    <div class="cam-name" id="cam-name"></div>
+                </div>
+                <button class="cam-sound-btn" id="cam-sound-btn" type="button" aria-label="Озвучить ещё раз"><i class="fas fa-volume-up"></i></button>
+            </div>
+        </div>
+        <div class="cam-view-wrapper">
+            <div id="cam-reader-container"></div>
+            <div class="custom-green-frame"></div>
+            <div class="cam-text">Наведите камеру на ШК</div>
+        </div>
+    </div>
+
+    <div id="dt-overlay"></div>
+
+    <div class="right-side-panel" id="delivery-time-panel">
+        <div class="dt-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h2>Время поставки</h2>
+                <div class="dt-info-container">
+                    <img src="info.svg" alt="info" class="dt-info-icon">
+                    <div class="dt-tooltip">Это время, до которого нужно принять товары из новых поставок.</div>
+                </div>
+            </div>
+            <button id="close-delivery-panel-btn">&times;</button>
+        </div>
+        <div class="dt-content" id="delivery-time-list"></div>
+    </div>
+
+    <div class="help-menu side-panel" id="help-menu"></div>
+    <div class="fullscreen-modal" id="search-modal"></div>
+    <div class="fullscreen-modal" id="qr-code-modal"></div>
+    <div class="fullscreen-modal" id="main-settings-modal"></div>
+    <div class="fullscreen-modal" id="voice-settings-modal"></div>
+    <div class="fullscreen-modal" id="scanner-setup-modal"></div>
+    <div class="fullscreen-modal" id="account-modal"></div>
+    <div class="fullscreen-modal" id="help-content-modal"></div>
+
+    <div class="fullscreen-modal" id="reason-modal">
+        <div class="modal-content">
+            <button class="close-modal-btn">&times;</button>
+            <h2 id="reason-modal-title">Выберите причину</h2>
+            <div id="reason-buttons-container" class="modal-buttons-container" style="display:none;"></div>
+            <div id="reason-radio-container" class="radio-group-container" style="display:none; text-align: left; margin: 20px 0;"></div>
+            <button id="reason-confirm-btn" class="primary-btn full-width-btn" style="display:none; margin-top: 15px;">Подтвердить</button>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="input-modal">
+        <div class="modal-content">
+             <button class="close-modal-btn">&times;</button>
+             <h2 id="input-modal-title"></h2>
+             <p id="input-modal-prompt"></p>
+             <div class="input-group" id="modal-input-group">
+                 <input type="text" id="modal-input-field" placeholder="Введите цифры..." maxlength="10">
+             </div>
+             <div id="modal-product-display" style="display: none; margin: 15px 0;"></div>
+             <div id="modal-action-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                 <button id="modal-submit-btn" class="primary-btn full-width-btn">Далее</button>
+                 <button id="modal-cancel-btn" class="secondary-btn full-width-btn" style="display: none;">Нет</button>
+             </div>
+             <div id="modal-link-action" style="margin-top: 15px; display: none;">
+                 <span class="text-link-danger">Бар-код отсутствует</span>
+             </div>
+        </div>
+    </div>
+
+    <div id="qr-zoom-overlay" aria-hidden="true">
+        <div class="brak-qr-wrap qr-zoom-wrap" id="brak-qr-zoom-wrap">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=brak_brak_" alt="QR Brak" draggable="false">
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="quick-cell-modal">
+        <div class="modal-content qc-modal">
+            <button class="close-modal-btn" id="qc-close-x" type="button" aria-label="Закрыть">&times;</button>
+            <h2 class="qc-title">Быстрая смена ячейки</h2>
+
+            <div id="qc-step-scan">
+                <video id="qc-video" class="qc-video" src="an.mp4" autoplay loop muted playsinline></video>
+                <div class="qc-input-row">
+                    <input type="text" id="qc-input-1" placeholder="num_000000" maxlength="10" autocomplete="off">
+                    <button id="qc-submit-1" class="primary-btn" type="button" title="Подтвердить"><i class="fas fa-check"></i></button>
+                </div>
+                <div class="qc-hint">Отсканируйте QR-код ячейки на стеллаже</div>
+            </div>
+
+            <div id="qc-step-result" style="display: none;">
+                <div class="qc-summary">
+                    <div class="qc-box qc-box-gray">
+                        <span class="qc-box-label">Всего товаров</span>
+                        <b class="qc-box-value" id="qc-total">0</b>
+                    </div>
+                    <div class="qc-box qc-box-gray">
+                        <span class="qc-box-label">Старая ячейка</span>
+                        <b class="qc-box-value" id="qc-old">0</b>
+                    </div>
+                    <img src="arrow_forward_fill.png" alt="" class="qc-arrow" draggable="false">
+                    <div class="qc-box qc-box-green">
+                        <span class="qc-box-label">Новая ячейка</span>
+                        <b class="qc-box-value" id="qc-new">0</b>
+                    </div>
+                </div>
+                <div class="info-box-blue info-box-black qc-info">
+                    <img src="info.svg" alt="" class="qc-info-icon" draggable="false">
+                    <span>Закройте модальное окно или отсканируйте следующий товар для начала нового процесса быстрой смены ячейки</span>
+                </div>
+                <div class="qc-input-row">
+                    <input type="text" id="qc-input-2" placeholder="Отсканируйте товар" maxlength="10" autocomplete="off">
+                    <button id="qc-submit-2" class="primary-btn" type="button" title="Подтвердить"><i class="fas fa-check"></i></button>
+                </div>
+                <button id="qc-close-btn" class="primary-btn full-width-btn qc-close-btn" type="button">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fullscreen-modal" id="client-pvz-modal">
+        <div class="modal-content cap-modal">
+            <button class="close-modal-btn" id="cap-close-x" type="button" aria-label="Закрыть">&times;</button>
+            <h2 class="cap-title">Клиент находится на ПВЗ</h2>
+            <div class="cap-notice">
+                <img src="warning.svg" alt="" class="cap-notice-icon" draggable="false">
+                <span>Пожалуйста, передайте этот товар для проверки</span>
+            </div>
+            <div class="cap-card-wrap" id="cap-card"></div>
+            <button id="cap-go-issue" class="primary-btn full-width-btn" type="button">Перейти к выдаче</button>
+        </div>
+    </div>
+
+    <audio id="scanner-sound" src="pressed-scanner.mp3" preload="auto"></audio>
+    <audio id="error-sound" src="failScan.mp3" preload="auto"></audio>
+    <audio id="already-accepted-sound" src="good_already_accepted.mp3" preload="auto"></audio>
+    <audio id="decline-sound" src="decline.mp3" preload="auto"></audio>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <script src="speaker.js"></script>
+    <script src="p_shared.js"></script>
+    <script src="products.js"></script>
+    <script src="p.js"></script>
+</body>
+</html>

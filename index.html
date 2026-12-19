@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" href="logotype.png" type="image/png">
+    <title>WB PVZ</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <img src="wb_pvz_logo_with_name.svg" alt="WB PVZ Logo" class="splash-image">
+            <div class="spinner splash-spinner"></div>
+        </div>
+    </div>
+    <script>
+        if (sessionStorage.getItem('splashShown') === 'true') {
+            document.getElementById('splash-screen').style.display = 'none';
+        }
+    </script>
+
+    <img src="logotype.png" alt="WB Logo" class="screen-logo-top-left">
+
+    <div class="auth-container">
+        
+        <!-- Основная форма авторизации -->
+        <div class="auth-form" id="main-auth-form">
+            
+            <!-- ШАГ 1: Ввод номера телефона -->
+            <div id="step-phone">
+                <h1 class="auth-title" style="color: black; font-weight: bold;">Вход по номеру телефона</h1>
+                <div id="error-message-phone" class="auth-error" style="display: none;"></div>
+
+                <div class="input-group">
+                    <div class="custom-phone-group" id="login-phone-wrapper">
+                        <div class="custom-country-selector">
+                            <div class="selected-country">
+                                <img class="flag-img" src="ru.svg" alt="flag">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <ul class="country-dropdown-list">
+                                <li data-code="7" data-prefix="+7" data-length="10" data-img="ru.svg"><img src="ru.svg" alt="ru"> <span>+7</span></li>
+                                <li data-code="375" data-prefix="+375" data-length="9" data-img="by.svg"><img src="by.svg" alt="by"> <span>+375</span></li>
+                                <li data-code="7" data-prefix="+7" data-length="10" data-img="kz.svg"><img src="kz.svg" alt="kz"> <span>+7</span></li>
+                                <li data-code="374" data-prefix="+374" data-length="8" data-img="ar.svg"><img src="ar.svg" alt="ar"> <span>+374</span></li>
+                                <li data-code="996" data-prefix="+996" data-length="9" data-img="kg.svg"><img src="kg.svg" alt="kg"> <span>+996</span></li>
+                                <li data-code="998" data-prefix="+998" data-length="9" data-img="uz.svg"><img src="uz.svg" alt="uz"> <span>+998</span></li>
+                                <li data-code="995" data-prefix="+995" data-length="9" data-img="ge.svg"><img src="ge.svg" alt="ge"> <span>+995</span></li>
+                                <li data-code="992" data-prefix="+992" data-length="9" data-img="tj.svg"><img src="tj.svg" alt="tj"> <span>+992</span></li>
+                                <li data-code="993" data-prefix="+993" data-length="8" data-img="tm.svg"><img src="tm.svg" alt="tm"> <span>+993</span></li>
+                                <li data-code="994" data-prefix="+994" data-length="9" data-img="az.svg"><img src="az.svg" alt="az"> <span>+994</span></li>
+                                <li data-code="90" data-prefix="+90" data-length="10" data-img="tr.svg"><img src="tr.svg" alt="tr"> <span>+90</span></li>
+                                <li data-code="972" data-prefix="+972" data-length="9" data-img="iz.svg"><img src="iz.svg" alt="iz"> <span>+972</span></li>
+                                <li data-code="380" data-prefix="+380" data-length="9" data-img="ua.svg"><img src="ua.svg" alt="ua"> <span>+380</span></li>
+                                <li data-code="44" data-prefix="+44" data-length="10" data-img="uk.svg"><img src="uk.svg" alt="uk"> <span>+44</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="phone-input-wrapper">
+                            <span class="phone-prefix">+7</span>
+                            <input type="tel" class="phone-input" id="login-id" required inputmode="numeric" placeholder="Номер телефона">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="auth-links-list">
+                    <a href="register.html" class="auth-text-link">Регистрация ПВЗ</a>
+                </div>
+
+                <div class="checkbox-wrapper-purple" style="margin-bottom: 15px;">
+                    <input type="checkbox" id="remember-me">
+                    <label for="remember-me">Запомнить меня</label>
+                </div>
+
+                <button id="next-phone-btn" class="primary-btn rounded-btn full-width-btn">Далее</button>
+            </div>
+
+            <!-- ШАГ 2: Ввод пароля -->
+            <div id="step-password" style="display: none;">
+                <h1 class="auth-title" style="color: black; font-weight: bold;">Введите пароль</h1>
+                <div id="error-message-password" class="auth-error" style="display: none;"></div>
+
+                <div class="input-group">
+                    <input type="password" id="login-password" required placeholder="Пароль от аккаунта" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 1rem; text-align: center;">
+                </div>
+
+                <div class="auth-links-list">
+                    <button id="forgot-password-link" class="auth-text-link">Забыли пароль?</button>
+                </div>
+
+                <button id="login-submit-btn" class="primary-btn rounded-btn full-width-btn" style="margin-top: 15px;">Войти</button>
+                <button id="back-to-phone-btn" class="auth-text-link" style="width:100%; text-align:center; margin-top:15px; background:none; border:none; cursor:pointer;">Назад к вводу номера</button>
+            </div>
+        </div>
+
+        <!-- Экран выбора ПВЗ -->
+        <div class="auth-form" id="pvz-selection-screen" style="display: none;">
+            <h2 style="margin-bottom: 20px;">Выберите пункт выдачи</h2>
+            <div class="info-box-blue">
+                <i class="fas fa-info-circle"></i>
+                <span>Будьте внимательны при выборе вашего ПВЗ</span>
+            </div>
+            <div id="pvz-list-container" class="pvz-list" style="margin-bottom: 20px; display:flex; flex-direction:column; gap:10px;"></div>
+            <button id="pvz-not-found-btn" class="text-link-danger" style="background: none; border: none; margin-top: 20px;">
+                Нет моего ПВЗ в списке
+            </button>
+        </div>
+
+        <!-- Экран выбора сотрудника -->
+        <div class="auth-form" id="manager-selection-screen" style="display: none;">
+            <h2 style="margin-bottom: 20px;">Выберите сотрудника</h2>
+            <div class="manager-list"></div>
+        </div>
+
+        <!-- Экран ввода ПИН-кода сотрудника -->
+        <div class="auth-form" id="pin-screen" style="display: none;">
+            <h1 class="auth-title pin-title" id="pin-title">Введите ПИН-код</h1>
+            <div class="pin-employee" id="pin-employee-name"></div>
+
+            <div class="pin-boxes" id="pin-boxes">
+                <div class="pin-box"></div>
+                <div class="pin-box"></div>
+                <div class="pin-box"></div>
+                <div class="pin-box"></div>
+                <div class="pin-box"></div>
+                <!-- Невидимое поле, которое принимает ввод (цифры, вставка, Backspace) -->
+                <input type="tel" id="pin-input" class="pin-hidden-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="ПИН-код">
+            </div>
+
+            <div id="error-message-pin" class="auth-error" style="display: none;"></div>
+            <p class="pin-hint" id="pin-hint"></p>
+
+            <button id="pin-back-btn" class="auth-text-link pin-back-btn">Выбрать другого сотрудника</button>
+        </div>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    
+    <script src="p_shared.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>
