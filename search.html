@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Информация о товаре | WB PVZ</title>
+<link rel="icon" href="logotype.png" type="image/png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+.si-wrap{max-width:900px;width:100%;margin:0 auto;padding:24px 16px 100px;box-sizing:border-box;overflow-y:auto}
+.si-form{display:flex;gap:10px;margin:16px 0}
+.si-form input{flex:1;min-width:0;padding:14px;font-size:1.1rem;border:1.5px solid var(--border-color,#ddd);border-radius:12px}
+.si-card{display:flex;flex-wrap:wrap;gap:24px;background:#fff;color:#111;border:1px solid var(--border-color,#ddd);border-radius:16px;padding:20px}
+.si-img{width:240px;max-width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.si-info{flex:1;min-width:260px}
+.si-info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0}
+.si-info dt{color:#777}.si-info dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.si-info a{display:inline-block;text-decoration:none}
+</style>
+</head>
+<body>
+<script src="loader.js"></script>
+<div class="container">
+  <div class="main-content">
+    <header id="desktop-header-container"></header>
+    <div class="si-wrap">
+      <h2>Информация о товаре</h2>
+      <form class="si-form" id="si-form">
+        <input id="si-input" placeholder="Отсканируйте или введите ШК" autocomplete="off" autofocus>
+        <button class="primary-btn" type="submit">Найти</button>
+      </form>
+      <div id="si-result" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<div class="help-menu side-panel" id="help-menu"></div>
+<div class="fullscreen-modal" id="qr-code-modal"></div>
+<div class="fullscreen-modal" id="scanner-setup-modal"></div>
+<audio id="scanner-sound" src="pressed-scanner.mp3" preload="auto"></audio>
+<audio id="error-sound" src="failScan.mp3" preload="auto"></audio>
+<audio id="success-sound" src="successScan.mp3" preload="auto"></audio>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+<script src="speaker.js"></script>
+<script src="p_shared.js"></script>
+<script src="products.js"></script>
+<script>
+(() => {
+  const input = document.getElementById('si-input'), out = document.getElementById('si-result');
+  let current = '';
+  const list = v => Object.values(v || {}).filter(x => x && typeof x === 'object');
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // ДД.ММ.ГГГГ в ЧЧ:ММ:СС (по МСК)
+  function fmt(v) {
+    const d = new Date(v);
+    if (!v || isNaN(d)) return '—';
+    const o = {timeZone:'Europe/Moscow'};
+    return d.toLocaleDateString('ru-RU', {...o, day:'2-digit', month:'2-digit', year:'numeric'}) + ' в ' +
+           d.toLocaleTimeString('ru-RU', {...o, hour12:false});
+  }
+  function find(code) {
+    const ud = (window.getUserData && getUserData()) || {};
+    const same = a => list(a).find(i => String(i.code) === code);
+    const stock = same(ud.receptionItems), ret = same(ud.returnsItems), log = same(ud.receptionHistoryLog);
+    const issue = list(ud.issuedHistory).find(h => same(h.items));
+    const issued = issue && same(issue.items);
+    const surplus = same(ud.surplusItems);
+    const item = stock || ret || issued || log || surplus;
+    if (!item) return null;
+    const status = issued ? 'Выдан ' + fmt(issue.date)
+      : ret ? (ret.notFound ? 'В возвратах, надо найти' : 'В возвратах')
+      : stock ? 'На складе ПВЗ' : surplus ? 'Излишек' : 'Был принят ранее';
+    const accepted = [stock, log, issued, ret].map(i => i && (i.acceptedAt || (i !== ret && i.date))).find(Boolean)
+      || (ret && ret.date) || (surplus && surplus.foundAt);
+    const all = [].concat(typeof productData !== 'undefined' ? productData : [], typeof adultProductData !== 'undefined' ? adultProductData : []);
+    const db = all.find(p => p.name === item.name) || {};
+    const cell = (ud.cellChanges && ud.cellChanges[item.cell]) || item.cell;
+    return {p: {...db, ...item}, status, accepted, cell};
+  }
+  function render() {
+    if (!current) return;
+    const r = find(current);
+    if (!r) { out.innerHTML = `<p>Товар с ШК <b>${esc(current)}</b> не найден. Проверьте код или сначала примите товар.</p>`; return; }
+    const p = r.p, yes = v => v ? 'Да' : 'Нет';
+    const rows = [['ШК', current], ['Баркод', p.barcode], ['Статус', r.status], ['Ячейка', r.cell], ['Принят', fmt(r.accepted)],
+      ['Цена', p.price != null ? Number(p.price).toLocaleString('ru-RU') + ' ₽' : ''], ['Размер', p.size], ['Цвет', p.color],
+      ['Комплектация', p.packageContents], ['Возвратный', yes(p.isReturnable !== false)], ['Неотказной', yes(p.isRefusal === true)],
+      ['Хрупкий', yes(p.isFragile)], ['18+', yes(p.isAdult)], ['Брак', yes(p.isDefective)]];
+    const img = p.isAdult ? 'adult.svg' : p.image;
+    const link = /^https?:\/\//.test(p.productLink || '') ? p.productLink : '';
+    out.innerHTML = `<div class="si-card">${img ? `<img class="si-img" src="${esc(img)}" alt="">` : ''}
+      <div class="si-info"><h3>${esc(p.name || 'Товар без названия')}</h3>
+      <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || v === 0 ? v : '—')}</dd>`).join('')}</dl>
+      ${link ? `<a class="primary-btn" href="${esc(link)}" target="_blank" rel="noopener">Открыть ссылку на товар</a>` : ''}</div></div>`;
+  }
+  function search(code) { current = String(code || '').trim(); input.value = current; render(); input.select(); }
+  document.getElementById('si-form').addEventListener('submit', e => { e.preventDefault(); search(input.value); });
+  document.addEventListener('scan', e => search(e.detail && e.detail.code));
+  document.addEventListener('wb-data-updated', render);
+})();
+</script>
+</body>
+</html>
